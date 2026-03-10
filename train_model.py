@@ -1,0 +1,42 @@
+import tensorflow as tf
+from tensorflow.keras import datasets, layers, models
+
+# Cargar dataset CIFAR10
+(train_images, train_labels), (test_images, test_labels) = datasets.cifar10.load_data()
+
+# Normalizar imágenes
+train_images = train_images / 255.0
+test_images = test_images / 255.0
+
+# Crear modelo
+model = models.Sequential([
+    layers.Conv2D(32, (3,3), activation='relu', input_shape=(32,32,3)),
+    layers.MaxPooling2D((2,2)),
+
+    layers.Conv2D(64, (3,3), activation='relu'),
+    layers.MaxPooling2D((2,2)),
+
+    layers.Conv2D(64, (3,3), activation='relu'),
+
+    layers.Flatten(),
+    layers.Dense(64, activation='relu'),
+    layers.Dense(10)
+])
+
+# Compilar modelo
+model.compile(
+    optimizer='adam',
+    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=['accuracy']
+)
+
+# Entrenar modelo
+model.fit(train_images, train_labels, epochs=5)
+
+# Evaluar modelo
+test_loss, test_acc = model.evaluate(test_images, test_labels)
+
+print("Precisión:", test_acc)
+
+# Guardar modelo
+model.save("modelo_imagenes.h5")
